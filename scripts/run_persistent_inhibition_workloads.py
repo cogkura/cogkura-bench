@@ -55,8 +55,9 @@ def _git_commit() -> str | None:
             check=True,
             capture_output=True,
             text=True,
+            timeout=15,
         )
-    except (OSError, subprocess.CalledProcessError):
+    except (OSError, subprocess.SubprocessError):
         return None
     return result.stdout.strip()
 

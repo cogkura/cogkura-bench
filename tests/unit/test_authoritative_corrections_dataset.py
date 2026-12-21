@@ -57,5 +57,6 @@ def test_frozen_datasets_remain_unchanged() -> None:
         check=False,
         capture_output=True,
         text=True,
+        timeout=15,
     )
     assert result.returncode == 0, result.stdout + result.stderr

@@ -283,11 +283,12 @@ async def main() -> int:
             parser.error("use an exact Git-installed Core candidate or a Core source checkout")
         try:
             commit = subprocess.check_output(
-                ["git", "-C", str(core_root), "rev-parse", "HEAD"], text=True
+                ["git", "-C", str(core_root), "rev-parse", "HEAD"], text=True, timeout=15
             ).strip()
             source_changes = subprocess.check_output(
                 ["git", "-C", str(core_root), "status", "--porcelain", "--", "src/cogkura"],
                 text=True,
+                timeout=15,
             )
         except subprocess.CalledProcessError:
             parser.error("Core source checkout has no identifiable Git commit")
@@ -298,7 +299,8 @@ async def main() -> int:
             if any(line.startswith("??") for line in source_changes.splitlines()):
                 parser.error("untracked Core source cannot be identified by the patch digest")
             patch = subprocess.check_output(
-                ["git", "-C", str(core_root), "diff", "--binary", "HEAD", "--", "src/cogkura"]
+                ["git", "-C", str(core_root), "diff", "--binary", "HEAD", "--", "src/cogkura"],
+                timeout=15,
             )
             source_patch_sha256 = hashlib.sha256(patch).hexdigest()
     output: dict[str, Any] = {

@@ -100,6 +100,8 @@ mypy_path = "src"
 packages = ["cogkurabench"]
 
 [tool.pytest.ini_options]
+faulthandler_timeout = 120
+faulthandler_exit_on_timeout = true
 testpaths = ["tests"]
 addopts = "--cov=cogkurabench --cov-report=term-missing"
 asyncio_mode = "auto"

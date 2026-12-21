@@ -35,6 +35,7 @@ def test_embedded_validation_compares_reopened_storage(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
         check=False,
+        timeout=60,
     )
     assert completed.returncode == 0, completed.stdout + completed.stderr
     report = json.loads(output.read_text())
@@ -89,6 +90,7 @@ asyncio.run(main())
             capture_output=True,
             text=True,
             check=False,
+            timeout=60,
         )
         assert completed.returncode == 0, completed.stdout + completed.stderr
         outputs.append(json.loads(completed.stdout))

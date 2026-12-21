@@ -72,7 +72,9 @@ def bench_provenance() -> dict[str, Any]:
         raise ValueError("Bench module does not come from the selected checkout")
 
     def git(*args: str) -> str:
-        return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
+        return subprocess.check_output(
+            ["git", "-C", str(root), *args], text=True, timeout=15
+        ).strip()
 
     commit = git("rev-parse", "HEAD")
     status = git("status", "--porcelain", "--untracked-files=all")
@@ -446,7 +448,7 @@ async def main() -> int:
     if args.capture_bench_provenance:
         try:
             output["bench_provenance"] = bench_provenance()
-        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
             parser.error(str(exc))
     if args.source_history_v2:
         output["source_fixture"] = "source_aware_metamemory_v2"
@@ -508,7 +510,7 @@ async def main() -> int:
         try:
             if output["bench_provenance"] != bench_provenance():
                 parser.error("Bench provenance changed during the run")
-        except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
             parser.error(str(exc))
     output["release_gate_passed"] = (
         not output["unapproved_frozen_mismatches"]

@@ -12,6 +12,7 @@ jobs:
   paired:
     name: Diagnostic comparison / Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:

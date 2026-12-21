@@ -462,6 +462,7 @@ def _git_commit() -> str | None:
             capture_output=True,
             text=True,
             check=False,
+            timeout=15,
         )
     except OSError:
         return None
@@ -478,6 +479,7 @@ def _git_dirty() -> bool:
             capture_output=True,
             text=True,
             check=False,
+            timeout=15,
         )
     except OSError:
         return False
