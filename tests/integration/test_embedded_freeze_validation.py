@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import importlib.metadata
 import importlib.util
 import json
 import os
@@ -39,6 +41,14 @@ def test_embedded_validation_compares_reopened_storage(tmp_path: Path) -> None:
     )
     assert completed.returncode == 0, completed.stdout + completed.stderr
     report = json.loads(output.read_text())
+    wheel = script.parents[1] / "wheels/cogkura-0.20.5-py3-none-any.whl"
+    direct = importlib.metadata.distribution("cogkura").read_text("direct_url.json")
+    if json.loads(direct or "{}").get("url") == wheel.as_uri():
+        assert report["core_commit"] is None
+        assert (
+            report["core_distribution"]["wheel_sha256"]
+            == hashlib.sha256(wheel.read_bytes()).hexdigest()
+        )
     mini = report["cases"]["mini"]
     assert report["passed"] is True
     assert mini["sqlite_matches"] is True

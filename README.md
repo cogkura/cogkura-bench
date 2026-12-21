@@ -2,7 +2,7 @@
 
 CogKuraBench is a deterministic benchmark for long-term AI memory systems. It replays a versioned project history against a memory backend, asks queries at simulated times, and scores whether the backend retrieved the right evidence, updated after changes, forgot stale facts, and selected a usable working-memory context.
 
-The current development version is 0.3.12, validating released Core 0.20.3. Layer A scoring does not use an LLM, and a deterministic run does not call external APIs.
+The current development version is 0.3.12, using the verified Core 0.20.5 wheel. Layer A scoring does not use an LLM, and a deterministic run does not call external APIs.
 
 This repository owns datasets, ground truth, the backend contract, execution, metrics, and reports. It does not own CogKura's algorithms or any other memory implementation.
 
@@ -35,7 +35,9 @@ Expected evidence is always a benchmark event ID, never a backend-internal key.
 
 ## Install
 
-Clone the repository, then install the locked dev environment:
+For a fresh checkout, copy the verified Core 0.20.5 wheel from the private backup’s `verified-core/` directory to `wheels/cogkura-0.20.5-py3-none-any.whl` before syncing. The lockfile pins its SHA-256.
+
+Install the locked dev environment:
 
 ```bash
 uv sync --dev --locked
@@ -49,8 +51,7 @@ To evaluate CogKura as well:
 uv sync --extra cogkura --dev --locked
 ```
 
-The CogKura extra requires `cogkura>=0.20.3,<0.20.4`. The development lock
-selects the published Core 0.20.3 commit `a31f71e`. Embedded validation requires
+The CogKura and PostgreSQL extras require `cogkura==0.20.5`. Embedded validation requires
 a Python build linked to a SQLite version accepted by Core; see the
 [SQLite validation guidance](docs/embedded-validation-0.19.6.md). Frozen comparison
 exceptions apply only to the exact version, commit, gold and values approved.

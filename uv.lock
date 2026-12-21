@@ -357,14 +357,24 @@ wheels = [
 
 [[package]]
 name = "cogkura"
-version = "0.20.3"
-source = { git = "https://github.com/cogkura/cogkura.git?rev=a31f71e222dd231ed9643bc1d1cc109e3e8153dd#a31f71e222dd231ed9643bc1d1cc109e3e8153dd" }
+version = "0.20.5"
+source = { path = "wheels/cogkura-0.20.5-py3-none-any.whl" }
+wheels = [
+    { filename = "cogkura-0.20.5-py3-none-any.whl", hash = "sha256:dab3b5d82fb44470afc008b5763f28834d49bb55dce143137574be8be5fae140" },
+]
 
 [package.optional-dependencies]
 postgres = [
     { name = "asyncpg" },
     { name = "sqlalchemy", extra = ["asyncio"] },
 ]
+
+[package.metadata]
+requires-dist = [
+    { name = "asyncpg", marker = "extra == 'postgres'", specifier = ">=0.31.0" },
+    { name = "sqlalchemy", extras = ["asyncio"], marker = "extra == 'postgres'", specifier = ">=2.0.51" },
+]
+provides-extras = ["postgres"]
 
 [[package]]
 name = "cogkurabench"
@@ -391,8 +401,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "cogkura", marker = "extra == 'cogkura'", git = "https://github.com/cogkura/cogkura.git?rev=a31f71e222dd231ed9643bc1d1cc109e3e8153dd" },
-    { name = "cogkura", extras = ["postgres"], marker = "extra == 'postgres'", git = "https://github.com/cogkura/cogkura.git?rev=a31f71e222dd231ed9643bc1d1cc109e3e8153dd" },
+    { name = "cogkura", marker = "extra == 'cogkura'", path = "wheels/cogkura-0.20.5-py3-none-any.whl" },
+    { name = "cogkura", extras = ["postgres"], marker = "extra == 'postgres'", path = "wheels/cogkura-0.20.5-py3-none-any.whl" },
 ]
 provides-extras = ["cogkura", "postgres"]
 

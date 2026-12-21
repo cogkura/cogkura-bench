@@ -64,6 +64,14 @@ def test_review_rejects_wrong_candidate_or_changed_fingerprints() -> None:
         module.review(report, approval)
 
 
+def test_wheel_run_cannot_use_an_approval_without_a_commit() -> None:
+    report, approval = inputs()
+    report["core_commit"] = None
+    del approval["core_commit"]
+    with pytest.raises(ValueError, match="exact candidate"):
+        module.review(report, approval)
+
+
 def test_review_rejects_dirty_source_even_with_the_approved_commit() -> None:
     report, approval = inputs()
     report["core_source_dirty"] = True

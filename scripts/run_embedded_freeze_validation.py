@@ -17,9 +17,11 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import tomllib
 import uuid
 from pathlib import Path
 from typing import Any
+from zipfile import ZipFile
 
 from run_source_metamemory_validation import (
     canonical_source,
@@ -32,6 +34,27 @@ from cogkurabench.backends.cogkura import TENANT_ID, CogKuraBackend
 from cogkurabench.dataset import load_dataset
 from cogkurabench.evaluation.report import result_to_dict
 from cogkurabench.runner import BenchmarkRunner
+
+
+def locked_wheel_digest(module: Path, identity: dict[str, Any]) -> str | None:
+    root = Path(__file__).resolve().parents[1]
+    lock = tomllib.loads((root / "uv.lock").read_text())
+    package = next(p for p in lock["package"] if p["name"] == "cogkura")
+    path = package["source"].get("path")
+    if not path or not identity["installed_module"] or identity["version"] != package["version"]:
+        return None
+    wheel = (root / path).resolve()
+    if identity["url"] != wheel.as_uri():
+        return None
+    digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+    if {"filename": wheel.name, "hash": f"sha256:{digest}"} not in package["wheels"]:
+        raise ValueError("Core wheel differs from the Bench lockfile")
+    with ZipFile(wheel) as archive:
+        for name in archive.namelist():
+            if name.startswith("cogkura/") and not name.endswith("/"):
+                if (module.parents[1] / name).read_bytes() != archive.read(name):
+                    raise ValueError(f"Installed Core differs from the locked wheel: {name}")
+    return digest
 
 
 class SQLiteBenchBackend(CogKuraBackend):
@@ -277,10 +300,13 @@ async def main() -> int:
     source_patch_sha256 = None
     if identity["installed_module"] and identity["commit"]:
         commit = identity["commit"]
+    elif wheel_digest := locked_wheel_digest(module, identity):
+        identity["wheel_sha256"] = wheel_digest
+        commit = None
     else:
         core_root = module.parents[2]
         if module.parent != core_root / "src" / "cogkura":
-            parser.error("use an exact Git-installed Core candidate or a Core source checkout")
+            parser.error("use the locked Core wheel, an exact Git install or a Core checkout")
         try:
             commit = subprocess.check_output(
                 ["git", "-C", str(core_root), "rev-parse", "HEAD"], text=True, timeout=15

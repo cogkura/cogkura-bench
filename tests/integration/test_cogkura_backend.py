@@ -197,7 +197,7 @@ async def test_cogkura_retrieve_does_not_record_access() -> None:
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("version", ("0.19.6", "0.20.0", "0.20.1", "0.20.2", "0.20.3"))
+@pytest.mark.parametrize("version", ("0.19.6", "0.20.0", "0.20.1", "0.20.2", "0.20.3", "0.20.5"))
 async def test_correction_profile_accepts_supported_candidate(
     monkeypatch: pytest.MonkeyPatch, version: str
 ) -> None:

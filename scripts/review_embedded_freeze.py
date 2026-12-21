@@ -23,7 +23,11 @@ def review(report: dict[str, Any], approval: dict[str, Any]) -> dict[str, Any]:
     if report.get("core_source_dirty"):
         raise ValueError("a dirty source run cannot use a candidate approval")
     schema = approval.get("schema_version")
-    if schema not in (1, 2) or report.get("core_commit") != approval.get("core_commit"):
+    if (
+        schema not in (1, 2)
+        or not approval.get("core_commit")
+        or report.get("core_commit") != approval["core_commit"]
+    ):
         raise ValueError("approval does not identify this exact candidate")
     if schema == 2:
         identity = report.get("core_distribution", {})
