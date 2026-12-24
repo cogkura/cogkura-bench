@@ -76,6 +76,8 @@ def compare(
                             "delta": delta,
                         }
                     )
+    # Whole-run equality alone treats equal-valued bool, int and float metrics as identical.
+    runs_with_metric_changes = {change["run"] for change in metric_changes}
     changed_details = [run for run in sorted(old) if baseline_details[run] != current_details[run]]
     return {
         "baseline_core": baseline["core_distribution"],
@@ -87,7 +89,9 @@ def compare(
         "bench_provenance": new_provenance,
         "run_count": len(old),
         "query_fingerprint_count": sum(len(v["queries"]) for v in old.values()),
-        "identical_run_count": sum(old[k] == new[k] for k in old),
+        "identical_run_count": sum(
+            run not in runs_with_metric_changes and old[run] == new[run] for run in old
+        ),
         "changed_query_fingerprints": changed_queries,
         "changed_use_runs": changed_uses,
         "metric_changes": metric_changes,

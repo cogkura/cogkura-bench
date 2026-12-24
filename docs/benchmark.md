@@ -24,6 +24,15 @@ Optional LLM evaluation using identical retrieved context across backends.
 - Expected evidence refers to benchmark event IDs, not backend-internal IDs.
 - No single benchmark score: capability scores are reported separately.
 
+## Comparing Core release reports
+
+The [release comparator](../scripts/compare_core_release_reports.py) counts a run
+as identical only when the complete run records compare equal and every metric
+retains its type and value. Changing `1` to `1.0` excludes the run even though
+the numeric delta is zero. Multiple metric changes exclude a run only once.
+Differences confined to the separate detail reports appear in `changed_detail_runs`
+and leave `identical_run_count` unchanged.
+
 ## Source assessment (0.3.11 candidate)
 
 `source_aware_metamemory_v1` separately scores exact inventory and source evidence.
